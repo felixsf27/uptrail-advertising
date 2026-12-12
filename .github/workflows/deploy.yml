@@ -24,8 +24,20 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      # Schalter: Gibt es die Datei COMING_SOON, geht nur die Platzhalterseite live.
+      - id: src
+        run: |
+          if [ -f COMING_SOON ]; then
+            mkdir -p _cs/assets
+            cp -r coming-soon/. _cs/
+            cp coming-soon/index.html _cs/404.html
+            cp assets/favicon.svg _cs/assets/
+            echo "path=_cs" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=." >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: ${{ steps.src.outputs.path }}
       - uses: actions/deploy-pages@v4
         id: deployment
